@@ -1,0 +1,13 @@
+# Tools for every Mac, work or home. install.sh runs this for you.
+#
+# Apps that are already in place are left alone, however they were installed.
+# That is also why `brew bundle cleanup` should not be used with this file: it
+# would see them as unwanted.
+
+brew "starship"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+
+cask "wezterm" unless File.exist?("/Applications/WezTerm.app")
+cask "visual-studio-code" unless File.exist?("/Applications/Visual Studio Code.app")
+cask "font-hack-nerd-font" unless File.exist?(File.expand_path("~/Library/Fonts/HackNerdFont-Regular.ttf"))

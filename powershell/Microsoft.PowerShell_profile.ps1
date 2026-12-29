@@ -4,6 +4,12 @@
 Set-Alias ll Get-ChildItem
 function .. { Set-Location .. }
 
+# Claude Code installs here
+$localBin = Join-Path $HOME '.local\bin'
+if ((Test-Path $localBin) -and ($env:PATH -split ';') -notcontains $localBin) {
+    $env:PATH = "$localBin;$env:PATH"
+}
+
 # Starship prompt (if installed)
 if (Get-Command starship -ErrorAction SilentlyContinue) {
     Invoke-Expression (&starship init powershell)

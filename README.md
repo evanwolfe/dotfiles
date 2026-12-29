@@ -9,7 +9,14 @@ own folder. No dotfile manager, no templating engine — just git plus symlinks
 ```
 dotfiles/
 ├── README.md
-├── install.sh                 # optional: symlinks everything into place (macOS/Linux)
+├── install.sh                 # sets up a Mac or Linux machine
+├── install.ps1                # sets up a Windows PC
+├── homebrew/                  # tools for Macs
+│   ├── Brewfile
+│   └── Brewfile.personal
+├── windows/                   # tools for Windows (winget IDs)
+│   ├── packages.txt
+│   └── packages.personal.txt
 ├── .gitignore
 ├── wezterm/
 │   └── wezterm.lua
@@ -37,33 +44,43 @@ dotfiles/
 
 ## Setup
 
-### macOS / Linux
+One command links the configs and installs the tools. It is safe to run again:
+existing files are backed up to `~/.dotfiles-backup`, and tools you already have
+are left alone.
+
+On your own machines add the personal flag, which also installs Tailscale and
+herdr. Leave it off on a work machine.
+
+### macOS
 
 ```bash
-git clone https://github.com/<you>/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-./install.sh          # symlinks everything listed above
+git clone https://github.com/evanwolfe/dotfiles.git ~/dotfiles
+~/dotfiles/install.sh --personal
 ```
 
-Or link a single tool by hand:
+### Windows
 
-```bash
-mkdir -p ~/.config/wezterm
-ln -sf ~/dotfiles/wezterm/wezterm.lua ~/.config/wezterm/wezterm.lua
-```
-
-### Windows (PowerShell)
-
-`$HOME` maps to `C:\Users\<you>`, so the same `.config` path works.
-Enable Developer Mode (or run as admin) so symlinks are allowed:
+Turn on Developer Mode first (`start ms-settings:developers`), so Windows allows
+symlinks. If `git` is missing, run `winget install Git.Git` and open a new terminal.
 
 ```powershell
-git clone https://github.com/<you>/dotfiles.git $HOME\dotfiles
-New-Item -ItemType Directory -Force $HOME\.config\wezterm | Out-Null
-New-Item -ItemType SymbolicLink -Force `
-  -Path $HOME\.config\wezterm\wezterm.lua `
-  -Target $HOME\dotfiles\wezterm\wezterm.lua
+git clone https://github.com/evanwolfe/dotfiles.git $HOME\dotfiles
+powershell -ExecutionPolicy Bypass -File $HOME\dotfiles\install.ps1 -Personal
 ```
+
+### Linux
+
+Same command as macOS. It links the configs and installs Claude Code (and herdr
+with `--personal`). Other tools come from your distro.
+
+On Omarchy it links only the WezTerm config, and leaves Omarchy's own git, shell
+and Starship setup alone. Install VS Code and Tailscale from the Omarchy menu.
+
+## Adding a tool
+
+Add a line to `homebrew/Brewfile` (Macs) or `windows/packages.txt` (Windows), push,
+then pull and run the setup again on each machine. Tools that don't belong at work
+go in the `.personal` file next to it.
 
 ## Notes
 
@@ -73,5 +90,8 @@ New-Item -ItemType SymbolicLink -Force `
 - **Secrets stay out.** See `.gitignore`. For machine-specific tweaks, keep a
   local, untracked override (e.g. `~/.zshrc.local`) and source it from the tracked
   file.
+- **Git settings:** `~/.gitconfig` is a link into this public repo, so
+  `git config --global` edits the repo. Put machine or work settings in the local
+  file instead: `git config --file ~/.gitconfig.local user.email you@work.example`.
 - **One config, all OSes.** `wezterm.lua` branches internally on
   `wezterm.target_triple`, so a single file serves macOS, Windows, and Linux.
